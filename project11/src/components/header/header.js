@@ -68,16 +68,35 @@ export function buttonClick() {
     modal.style.borderRadius = "12px";
     modal.style.width = "80%";
     modal.style.height = "60%";
-    modal.style.boxShadow = "0 0 25px rgba(0,0,0,0.3)";
-    modal.style.zIndex = "9999"; // roye hame elemana miyad
+    modal.style.boxShadow = "0 0 25px rgba(0, 0, 0, 0.3)";
+    modal.style.zIndex = "9999"; //modal roye eleman haye dige gharar migire
+    modal.style.display = "flex";
+    modal.style.flexDirection = "column";
+    modal.style.gap = "20px";
 
     modal.innerHTML = `
-      <h2 class="font-bold text-3xl">Add Tasks</h2>
-      
-      <button class="fixed p-5 bottom-0 left-0" id="closeModal">Close</button>
+      <h2 class="font-bold text-3xl">Add Task</h2>
+
+      <label>Task Name</label>
+      <input id="taskname" type="text" placeholder="Enter task name" />
+
+      <label>Priority</label>
+      <input id="priority" type="text" placeholder="Enter priority" />
+
+      <label>Status</label>
+      <input id="status" type="text" placeholder="Enter status" />
+
+      <label>Deadline</label>
+      <input id="deadline" type="date" />
+
+      <button id="closeModal"
+        style="margin-top: auto; align-self: flex-start;">
+        Close
+      </button>
     `;
 
     document.body.appendChild(modal);
+
     document.getElementById("closeModal").addEventListener("click", () => {
       modal.remove();
     });
