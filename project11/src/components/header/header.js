@@ -1,9 +1,14 @@
 import { El } from "../../utils/el";
+import {
+  addTaskRow,
+  saveTaskToLocalStorage,
+  renderTasksFromLocalStorage,
+} from "../listBody/listBody.js";
 
 export function Header() {
   return El({
     element: "div",
-    className: "header w-screen h-16 bg-violet-600 flex justify-between ",
+    className: "header w-screen h-16 bg-violet-600 flex justify-between",
     children: [
       El({
         element: "div",
@@ -38,12 +43,9 @@ export function Header() {
           El({
             element: "button",
             id: "addbtn",
-            className: " flex w-8 h-8",
+            className: "flex w-8 h-8",
             children: [
-              El({
-                element: "img",
-                src: "../../src/assests/images/add.svg",
-              }),
+              El({ element: "img", src: "../../src/assests/images/add.svg" }),
             ],
           }),
         ],
@@ -54,51 +56,82 @@ export function Header() {
 
 export function buttonClick() {
   const addButton = document.getElementById("addbtn");
+  if (!addButton) return;
 
-  addButton.addEventListener("click", function () {
+  addButton.addEventListener("click", () => {
     const modal = document.createElement("div");
     modal.id = "modal";
-
-    modal.style.position = "fixed";
-    modal.style.top = "50%";
-    modal.style.left = "50%";
-    modal.style.transform = "translate(-50%, -50%)";
-    modal.style.background = "#fff";
-    modal.style.padding = "30px";
-    modal.style.borderRadius = "12px";
-    modal.style.width = "80%";
-    modal.style.height = "60%";
-    modal.style.boxShadow = "0 0 25px rgba(0, 0, 0, 0.3)";
-    modal.style.zIndex = "9999"; //modal roye eleman haye dige gharar migire
-    modal.style.display = "flex";
-    modal.style.flexDirection = "column";
-    modal.style.gap = "20px";
+    modal.className = `
+      fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
+      bg-white shadow-2xl rounded-xl p-10 
+      w-2/4 flex flex-col gap-6 z-[9999]
+    `;
 
     modal.innerHTML = `
-      <h2 class="font-bold text-3xl">Add Task</h2>
+      <h2 class="text-2xl font-bold mb-4">Add New Task</h2>
 
-      <label>Task Name</label>
-      <input id="taskname" type="text" placeholder="Enter task name" />
+      <label class="flex flex-col gap-1">
+        <span>Task Name</span>
+        <input id="taskname" type="text" class="border rounded p-2"/>
+      </label>
 
-      <label>Priority</label>
-      <input id="priority" type="text" placeholder="Enter priority" />
+      <label class="flex flex-col gap-1">
+        <span>Priority</span>
+        <select id="priority" class="border rounded p-2">
+          <option value="">Select Priority</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+      </label>
 
-      <label>Status</label>
-      <input id="status" type="text" placeholder="Enter status" />
+      <label class="flex flex-col gap-1">
+        <span>Status</span>
+        <select id="status" class="border rounded p-2">
+          <option value="">Select Status</option>
+          <option value="Todo">Todo</option>
+          <option value="Doing">Doing</option>
+          <option value="Done">Done</option>
+        </select>
+      </label>
 
-      <label>Deadline</label>
-      <input id="deadline" type="date" />
+      <label class="flex flex-col gap-1">
+        <span>Deadline</span>
+        <input id="deadline" type="date" class="border rounded p-2"/>
+      </label>
 
-      <button id="closeModal"
-        style="margin-top: auto; align-self: flex-start;">
-        Close
-      </button>
+      <div class="flex justify-between pt-5">
+        <button id="submitTask" class="px-6 py-2 bg-black text-white rounded-lg cursor-pointer">Submit</button>
+        <button id="closeModal" class="px-6 py-2 border border-black rounded-lg cursor-pointer">Close</button>
+      </div>
     `;
 
     document.body.appendChild(modal);
 
-    document.getElementById("closeModal").addEventListener("click", () => {
+    const submitBtn = modal.querySelector("#submitTask");
+    const closeBtn = modal.querySelector("#closeModal");
+
+    closeBtn.addEventListener("click", () => modal.remove());
+
+    submitBtn.addEventListener("click", () => {
+      const title = modal.querySelector("#taskname").value;
+      const priority = modal.querySelector("#priority").value;
+      const status = modal.querySelector("#status").value;
+      const deadline = modal.querySelector("#deadline").value;
+
+      if (!title || !priority || !status || !deadline) {
+        alert("please complete all fields");
+        return;
+      }
+
+      addTaskRow({ title, priority, status, deadline });
+      saveTaskToLocalStorage({ title, priority, status, deadline });
+
       modal.remove();
     });
   });
 }
+
+window.addEventListener("DOMContentLoaded", () => {
+  renderTasksFromLocalStorage();
+});
